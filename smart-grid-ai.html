@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartGrid AI</title>
+
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --orange: #f59e0b;
+      --gray: #64748b;
+      --light: #f1f5f9;
+      --white: #ffffff;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+      color: var(--navy);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--white);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .register-card {
+      max-width: 760px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), #0ea5e9);
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+    }
+
+    h1,
+    h2 {
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--gray);
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      background: white;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .button {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, var(--blue), #1d4ed8);
+    }
+
+    .secondary {
+      color: var(--navy);
+      background: white;
+      border: 1px solid #cbd5e1;
+    }
+
+    .small-button {
+      width: auto;
+      padding: 11px 15px;
+    }
+
+    .link-line {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--gray);
+    }
+
+    .link-button {
+      border: none;
+      background: none;
+      color: var(--blue);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .error {
+      color: var(--red);
+    }
+
+    .success {
+      color: var(--green);
+    }
+
+    .user-id-row {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .user-id-row .field {
+      flex: 1;
+    }
+
+    .password-meter {
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .password-meter-fill {
+      height: 100%;
+      width: 0;
+      transition: 0.2s ease;
+    }
+
+    .password-status {
+      margin-top: 5px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .warning-note {
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff7ed;
+      color: #9a3412;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+
+    .success-card {
+      max-width: 520px;
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--green);
+      font-size: 36px;
+      font-weight: bold;
+    }
+
+    .user-id-display {
+      display: inline-block;
+      margin: 12px 0 20px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: #dbeafe;
+      font-weight: bold;
+    }
+
+    .dashboard {
+      min-height: 100vh;
+      display: flex;
+      background: #f8fafc;
+    }
+
+    .sidebar {
+      width: 250px;
+      min-height: 100vh;
+      padding: 24px 16px;
+      color: white;
+      background: linear-gradient(180deg, var(--navy), #1e293b);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 30px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .sidebar-brand-icon {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--blue);
+    }
+
+    .nav-item {
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 9px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      color: white;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .dashboard-content {
+      flex: 1;
+      padding: 28px;
+      overflow-x: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      text-align: left;
+    }
+
+    .welcome {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: white;
+      font-weight: bold;
+    }
+
+    .logout {
+      width: auto;
+      padding: 10px 16px;
+      color: white;
+      background: var(--navy);
+    }
+
+    .demo-label {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: #dbeafe;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card,
+    .panel {
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label {
+      color: var(--gray);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .stat-note {
+      margin-top: 8px;
+      color: var(--green);
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      margin-bottom: 20px;
+    }
+
+    .panel h3 {
+      margin-bottom: 18px;
+    }
+
+    .chart {
+      height: 230px;
+      padding: 15px;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        #f8fbff;
+      background-size: 25px 25px;
+    }
+
+    .chart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .alert {
+      padding: 13px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--orange);
+      font-weight: bold;
+    }
+
+    .alert.normal {
+      border-left-color: var(--green);
+    }
+
+    .alert.critical {
+      border-left-color: var(--red);
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: bold;
+    }
+
+    .metric:last-child {
+      border-bottom: none;
+    }
+
+    .green-text {
+      color: var(--green);
+    }
+
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 11px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 1050px) {
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .grid-two {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-height: auto;
+      }
+
+      .dashboard {
+        display: block;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .card {
+        padding: 22px 17px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .user-id-row {
+        display: block;
+      }
+
+      .user-id-row .small-button {
+        width: 100%;
+        margin-top: -5px;
+        margin-bottom: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="screen">
+    <div class="card">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+      </div>
+
+      <h1>Welcome to SmartGrid AI</h1>
+      <p class="subtitle">
+        Smart Renewable Energy Load Forecasting &amp; Grid Management System
+      </p>
+
+      <div class="field">
+        <label for="loginUserId">Customer User ID</label>
+        <input
+          id="loginUserId"
+          type="text"
+          placeholder="Enter your User ID"
+          autocomplete="username"
+        />
+      </div>
+
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input
+          id="loginPassword"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <button id="loginButton" class="button primary">
+        Login
+      </button>
+
+      <p class="link-line">
+        New customer?
+        <button id="openRegisterButton" class="link-button">
+          Create New Account
+        </button>
+      </p>
+
+      <div id="loginMessage" class="message"></div>
+
+      <p style="text-align:center;color:#64748b;font-size:0.85rem;">
+        Demo account: CUSTOMER001 / Demo@123
+      </p>
+    </div>
+  </section>
+
+  <!-- REGISTRATION PAGE -->
+  <section id="registerPage" class="screen hidden">
+    <div class="card register-card">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+      </div>
+
+      <h2>Create New Customer Account</h2>
+      <p class="subtitle">
+        Enter your details and create your SmartGrid customer account.
+      </p>
+
+      <div class="warning-note">
+        Do not enter a real Aadhaar number. Use dummy Aadhaar data for testing.
+      </div>
+
+      <div class="grid-two">
+        <div class="field">
+          <label for="registerName">Name</label>
+          <input id="registerName" type="text" placeholder="Enter full name" />
+        </div>
+
+        <div class="field">
+          <label for="registerAddress">Address</label>
+          <input id="registerAddress" type="text" placeholder="Enter address" />
+        </div>
+
+        <div class="field">
+          <label for="registerEmail">Email ID</label>
+          <input
+            id="registerEmail"
+            type="email"
+            placeholder="example@email.com"
+          />
+        </div>
+
+        <div class="field">
+          <label for="registerAadhaar">Aadhaar Number</label>
+          <input
+            id="registerAadhaar"
+            type="text"
+            placeholder="Use 12 dummy digits"
+            maxlength="14"
+          />
+        </div>
+
+        <div class="field">
+          <label for="registerPhone">Contact Number</label>
+          <input
+            id="registerPhone"
+            type="tel"
+            placeholder="10 digit number"
+            maxlength="10"
+          />
+        </div>
+      </div>
+
+      <div class="user-id-row">
+        <div class="field">
+          <label for="registerUserId">Customer User ID</label>
+          <input
+            id="registerUserId"
+            type="text"
+            placeholder="Create your own User ID"
+          />
+        </div>
+
+        <button id="checkUserIdButton" class="button secondary small-button">
+          Check Availability
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="registerPassword">Password</label>
+        <input
+          id="registerPassword"
+          type="password"
+          placeholder="Create a strong password"
+        />
+
+        <div class="password-meter">
+          <div id="passwordMeterFill" class="password-meter-fill"></div>
+        </div>
+
+        <div id="passwordStatus" class="password-status">
+          Weak
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="registerConfirmPassword">Confirm Password</label>
+        <input
+          id="registerConfirmPassword"
+          type="password"
+          placeholder="Confirm your password"
+        />
+      </div>
+
+      <button id="createAccountButton" class="button primary">
+        Create Account
+      </button>
+
+      <p class="link-line">
+        Already have an account?
+        <button id="backToLoginButton" class="link-button">
+          Back to Login
+        </button>
+      </p>
+
+      <div id="registerMessage" class="message"></div>
+    </div>
+  </section>
+
+  <!-- SUCCESS PAGE -->
+  <section id="successPage" class="screen hidden">
+    <div class="card success-card">
+      <div class="success-icon">✓</div>
+
+      <h2>Account Created Successfully!</h2>
+
+      <p class="subtitle">
+        Your SmartGrid customer account has been created successfully.
+      </p>
+
+      <div id="createdUserId" class="user-id-display">
+        Customer User ID:
+      </div>
+
+      <button id="continueLoginButton" class="button primary">
+        Continue to Login
+      </button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboardPage" class="dashboard hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">S</div>
+        SmartGrid AI
+      </div>
+
+      <div class="nav-item active">Dashboard</div>
+      <div class="nav-item">Load Forecast</div>
+      <div class="nav-item">Renewable Energy</div>
+      <div class="nav-item">Grid Status</div>
+      <div class="nav-item">Demand Forecast</div>
+      <div class="nav-item">Alerts</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Profile</div>
+      <div class="nav-item">System Architecture</div>
+      <div id="sidebarLogoutButton" class="nav-item">Logout</div>
+    </aside>
+
+    <main class="dashboard-content">
+      <div class="topbar">
+        <h2>Energy Management Overview</h2>
+
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="welcomeMessage" class="welcome">
+            Welcome, Customer
+          </div>
+          <button id="logoutButton" class="button logout">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <span class="demo-label">Demo Data</span>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Current Load</div>
+          <div class="stat-value">742 kW</div>
+          <div class="stat-note">Stable</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Predicted Load</div>
+          <div class="stat-value">815 kW</div>
+          <div class="stat-note">Forecasted</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Renewable Energy</div>
+          <div class="stat-value">530 kW</div>
+          <div class="stat-note">Available</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Grid Capacity</div>
+          <div class="stat-value">1000 kW</div>
+          <div class="stat-note">Available</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Grid Utilization</div>
+          <div class="stat-value">74.2%</div>
+          <div class="stat-note">Normal</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Overload Risk</div>
+          <div class="stat-value green-text">Low</div>
+          <div class="stat-note">No critical issue</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div>
+          <div class="panel">
+            <h3>AI Load Forecasting</h3>
+
+            <div class="chart">
+              <svg viewBox="0 0 500 200" preserveAspectRatio="none">
+                <polyline
+                  points="0,155 55,130 110,142 165,105 220,120 275,85 330,100 385,65 440,80 500,45"
+                  fill="none"
+                  stroke="#2563eb"
+                  stroke-width="5"
+                />
+
+                <polyline
+                  points="0,160 55,148 110,145 165,125 220,118 275,105 330,94 385,86 440,72 500,60"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="5"
+                />
+              </svg>
+            </div>
+
+            <p style="color:#64748b;font-size:0.9rem;">
+              Blue: Actual Load &nbsp; | &nbsp; Green: Predicted Load
+            </p>
+
+            <p style="color:#64748b;font-size:0.85rem;">
+              Demo Forecast Metrics: MAE 24.6 kW, RMSE 31.8 kW, MAPE 4.7%
+            </p>
+          </div>
+
+          <div class="panel">
+            <h3>Renewable Energy Management</h3>
+
+            <div class="metric">
+              <span>Solar</span>
+              <span>320 kW available</span>
+            </div>
+
+            <div class="metric">
+              <span>Wind</span>
+              <span>180 kW available</span>
+            </div>
+
+            <div class="metric">
+              <span>Hydro</span>
+              <span>140 kW available</span>
+            </div>
+
+            <p class="green-text" style="font-weight:bold;">
+              Renewable Energy Mix: 45%
+            </p>
+          </div>
+
+          <div class="panel">
+            <h3>My Profile</h3>
+
+            <div class="profile-row">
+              <strong>Name</strong>
+              <span id="profileName">Customer</span>
+            </div>
+
+            <div class="profile-row">
+              <strong>Customer User ID</strong>
+              <span id="profileUserId">CUSTOMER001</span>
+            </div>
+
+            <div class="profile-row">
+              <strong>Email</strong>
+              <span id="profileEmail">customer@example.com</span>
+            </div>
+
+            <div class="profile-row">
+              <strong>Address</strong>
+              <span id="profileAddress">Customer Address</span>
+            </div>
+
+            <div class="profile-row">
+              <strong>Contact Number</strong>
+              <span id="profilePhone">XXXXXXXXXX</span>
+            </div>
+
+            <div class="profile-row">
+              <strong>Aadhaar</strong>
+              <span>XXXX-XXXX-1234</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>Grid Load Alerts</h3>
+
+            <div class="alert">
+              Warning: High demand predicted at 7:00 PM.
+            </div>
+
+            <div class="alert normal">
+              Normal: Renewable energy is currently available.
+            </div>
+
+            <div class="alert critical">
+              High Demand: Grid load approaching capacity.
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Grid Status</h3>
+
+            <div class="metric">
+              <span>Current Load</span>
+              <span>742 kW</span>
+            </div>
+
+            <div class="metric">
+              <span>Grid Capacity</span>
+              <span>1000 kW</span>
+            </div>
+
+            <div class="metric">
+              <span>Utilization</span>
+              <span>74.2%</span>
+            </div>
+
+            <div class="metric">
+              <span>Frequency</span>
+              <span>50 Hz</span>
+            </div>
+
+            <div class="metric">
+              <span>Voltage</span>
+              <span>230 V</span>
+            </div>
+
+            <div class="metric">
+              <span>Grid Stability</span>
+              <span class="green-text">Stable</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Energy Reports</h3>
+
+            <div class="metric">
+              <span>Daily Consumption</span>
+              <span>18.5 MWh</span>
+            </div>
+
+            <div class="metric">
+              <span>Weekly Consumption</span>
+              <span>132 MWh</span>
+            </div>
+
+            <div class="metric">
+              <span>Monthly Consumption</span>
+              <span>540 MWh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    /*
+      IMPORTANT FIX:
+      Registered users are stored in localStorage.
+      Login checks all saved users instead of checking only CUSTOMER001.
+    */
+
+    const STORAGE_KEY = "smartGridCustomers";
+
+    const loginPage = document.getElementById("loginPage");
+    const registerPage = document.getElementById("registerPage");
+    const successPage = document.getElementById("successPage");
+    const dashboardPage = document.getElementById("dashboardPage");
+
+    const loginMessage = document.getElementById("loginMessage");
+    const registerMessage = document.getElementById("registerMessage");
+
+    function getCustomers() {
+      const savedCustomers = localStorage.getItem(STORAGE_KEY);
+
+      if (!savedCustomers) {
+        const demoCustomer = {
+          name: "Demo Customer",
+          address: "123 Demo Street, Green City",
+          email: "demo.customer@smartgrid.ai",
+          aadhaar: "000000001234",
+          phone: "9876543210",
+          userId: "CUSTOMER001",
+          password: "Demo@123"
+        };
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify([demoCustomer])
+        );
+
+        return [demoCustomer];
+      }
+
+      try {
+        return JSON.parse(savedCustomers);
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveCustomers(customers) {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(customers)
+      );
+    }
+
+    function showPage(page) {
+      loginPage.classList.add("hidden");
+      registerPage.classList.add("hidden");
+      successPage.classList.add("hidden");
+      dashboardPage.classList.add("hidden");
+
+      page.classList.remove("hidden");
+    }
+
+    function clearMessages() {
+      loginMessage.textContent = "";
+      loginMessage.className = "message";
+
+      registerMessage.textContent = "";
+      registerMessage.className = "message";
+    }
+
+    function setMessage(element, message, type) {
+      element.textContent = message;
+      element.className = "message " + type;
+    }
+
+    document
+      .getElementById("openRegisterButton")
+      .addEventListener("click", function () {
+        clearMessages();
+        showPage(registerPage);
+      });
+
+    document
+      .getElementById("backToLoginButton")
+      .addEventListener("click", function () {
+        clearMessages();
+        showPage(loginPage);
+      });
+
+    /*
+      LOGIN
+      This now checks both the demo account and all newly registered accounts.
+    */
+    document
+      .getElementById("loginButton")
+      .addEventListener("click", function () {
+        const userId = document
+          .getElementById("loginUserId")
+          .value
+          .trim();
+
+        const password = document
+          .getElementById("loginPassword")
+          .value;
+
+        if (!userId || !password) {
+          setMessage(
+            loginMessage,
+            "Please enter User ID and Password.",
+            "error"
+          );
+          return;
+        }
+
+        const customers = getCustomers();
+
+        const customer = customers.find(function (item) {
+          return (
+            item.userId.toLowerCase() === userId.toLowerCase() &&
+            item.password === password
+          );
+        });
+
+        if (!customer) {
+          setMessage(
+            loginMessage,
+            "Invalid User ID or Password.",
+            "error"
+          );
+          return;
+        }
+
+        sessionStorage.setItem(
+          "smartGridLoggedInCustomer",
+          JSON.stringify(customer)
+        );
+
+        loadCustomerDashboard(customer);
+        showPage(dashboardPage);
+      });
+
+    /*
+      USER ID AVAILABILITY CHECK
+    */
+    document
+      .getElementById("checkUserIdButton")
+      .addEventListener("click", function () {
+        const userId = document
+          .getElementById("registerUserId")
+          .value
+          .trim();
+
+        if (!userId) {
+          setMessage(
+            registerMessage,
+            "Please enter a User ID first.",
+            "error"
+          );
+          return;
+        }
+
+        const customers = getCustomers();
+
+        const exists = customers.some(function (customer) {
+          return customer.userId.toLowerCase() === userId.toLowerCase();
+        });
+
+        if (exists) {
+          setMessage(
+            registerMessage,
+            "User ID already exists. Please choose another User ID.",
+            "error"
+          );
+        } else {
+          setMessage(
+            registerMessage,
+            "User ID is available.",
+            "success"
+          );
+        }
+      });
+
+    /*
+      PASSWORD STRENGTH
+    */
+    document
+      .getElementById("registerPassword")
+      .addEventListener("input", function () {
+        const password = this.value;
+        const fill = document.getElementById("passwordMeterFill");
+        const status = document.getElementById("passwordStatus");
+
+        let score = 0;
+
+        if (password.length >= 8) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+
+        if (score <= 2) {
+          fill.style.width = "30%";
+          fill.style.background = "#dc2626";
+          status.textContent = "Weak";
+          status.style.color = "#dc2626";
+        } else if (score <= 4) {
+          fill.style.width = "65%";
+          fill.style.background = "#f59e0b";
+          status.textContent = "Medium";
+          status.style.color = "#f59e0b";
+        } else {
+          fill.style.width = "100%";
+          fill.style.background = "#16a34a";
+          status.textContent = "Strong";
+          status.style.color = "#16a34a";
+        }
+      });
+
+    /*
+      REGISTRATION
+      This now saves the new customer into localStorage.
+    */
+    document
+      .getElementById("createAccountButton")
+      .addEventListener("click", function () {
+        const name = document
+          .getElementById("registerName")
+          .value
+          .trim();
+
+        const address = document
+          .getElementById("registerAddress")
+          .value
+          .trim();
+
+        const email = document
+          .getElementById("registerEmail")
+          .value
+          .trim();
+
+        const aadhaar = document
+          .getElementById("registerAadhaar")
+          .value
+          .trim();
+
+        const phone = document
+          .getElementById("registerPhone")
+          .value
+          .trim();
+
+        const userId = document
+          .getElementById("registerUserId")
+          .value
+          .trim();
+
+        const password = document
+          .getElementById("registerPassword")
+          .value;
+
+        const confirmPassword = document
+          .getElementById("registerConfirmPassword")
+          .value;
+
+        if (
+          !name ||
+          !address ||
+          !email ||
+          !aadhaar ||
+          !phone ||
+          !userId ||
+          !password ||
+          !confirmPassword
+        ) {
+          setMessage(
+            registerMessage,
+            "Please fill in all fields.",
+            "error"
+          );
+          return;
+        }
+
+        /*
+          Correct email validation regex.
+          This is the important corrected version.
+        */
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+          setMessage(
+            registerMessage,
+            "Please enter a valid email address.",
+            "error"
+          );
+          return;
+        }
+
+        const cleanPhone = phone.replace(/\D/g, "");
+
+        if (!/^\d{10}$/.test(cleanPhone)) {
+          setMessage(
+            registerMessage,
+            "Please enter a valid 10-digit contact number.",
+            "error"
+          );
+          return;
+        }
+
+        const cleanAadhaar = aadhaar.replace(/\D/g, "");
+
+        if (!/^\d{12}$/.test(cleanAadhaar)) {
+          setMessage(
+            registerMessage,
+            "Aadhaar must contain exactly 12 digits. Use dummy data only.",
+            "error"
+          );
+          return;
+        }
+
+        const customers = getCustomers();
+
+        const duplicateUserId = customers.some(function (customer) {
+          return customer.userId.toLowerCase() === userId.toLowerCase();
+        });
+
+        if (duplicateUserId) {
+          setMessage(
+            registerMessage,
+            "User ID already exists. Please choose another User ID.",
+            "error"
+          );
+          return;
+        }
+
+        const duplicateEmail = customers.some(function (customer) {
+          return customer.email.toLowerCase() === email.toLowerCase();
+        });
+
+        if (duplicateEmail) {
+          setMessage(
+            registerMessage,
+            "Email already exists. Please use another email.",
+            "error"
+          );
+          return;
+        }
+
+        const strongPassword =
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+        if (!strongPassword.test(password)) {
+          setMessage(
+            registerMessage,
+            "Password must be at least 8 characters with uppercase, lowercase, number, and special character.",
+            "error"
+          );
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          setMessage(
+            registerMessage,
+            "Passwords do not match.",
+            "error"
+          );
+          return;
+        }
+
+        const newCustomer = {
+          name: name,
+          address: address,
+          email: email,
+          aadhaar: cleanAadhaar,
+          phone: cleanPhone,
+          userId: userId,
+          password: password
+        };
+
+        customers.push(newCustomer);
+        saveCustomers(customers);
+
+        document.getElementById("createdUserId").textContent =
+          "Customer User ID: " + userId;
+
+        document.getElementById("loginUserId").value = userId;
+        document.getElementById("loginPassword").value = "";
+
+        showPage(successPage);
+      });
+
+    /*
+      CONTINUE TO LOGIN
+    */
+    document
+      .getElementById("continueLoginButton")
+      .addEventListener("click", function () {
+        clearMessages();
+        showPage(loginPage);
+      });
+
+    function loadCustomerDashboard(customer) {
+      document.getElementById("welcomeMessage").textContent =
+        "Welcome, " + customer.name;
+
+      document.getElementById("profileName").textContent =
+        customer.name;
+
+      document.getElementById("profileUserId").textContent =
+        customer.userId;
+
+      document.getElementById("profileEmail").textContent =
+        customer.email;
+
+      document.getElementById("profileAddress").textContent =
+        customer.address;
+
+      document.getElementById("profilePhone").textContent =
+        customer.phone;
+    }
+
+    function logout() {
+      sessionStorage.removeItem("smartGridLoggedInCustomer");
+
+      document.getElementById("loginUserId").value = "";
+      document.getElementById("loginPassword").value = "";
+
+      clearMessages();
+      showPage(loginPage);
+    }
+
+    document
+      .getElementById("logoutButton")
+      .addEventListener("click", logout);
+
+    document
+      .getElementById("sidebarLogoutButton")
+      .addEventListener("click", logout);
+
+    /*
+      Restore the dashboard if the page is refreshed after login.
+    */
+    const loggedInCustomer = sessionStorage.getItem(
+      "smartGridLoggedInCustomer"
+    );
+
+    if (loggedInCustomer) {
+      try {
+        const customer = JSON.parse(loggedInCustomer);
+        loadCustomerDashboard(customer);
+        showPage(dashboardPage);
+      } catch (error) {
+        sessionStorage.removeItem("smartGridLoggedInCustomer");
+        showPage(loginPage);
+      }
+    } else {
+      showPage(loginPage);
+    }
+  </script>
+</body>
+</html>
