@@ -9,10 +9,10 @@ import { createStaticServer } from "./static.js";
  * Builds the request handler for http.createServer().
  * `store` holds the customers, `config` comes from loadConfig().
  */
-export function createApp({ store, config, projectRoot = PROJECT_ROOT }) {
+export function createApp({ store, gridStore, config, projectRoot = PROJECT_ROOT }) {
   const router = createRouter();
   registerAuthRoutes(router, { store, config });
-  registerDashboardRoutes(router, { store, config });
+  registerDashboardRoutes(router, { store, gridStore, config });
   router.get("/api/health", (ctx) => ctx.json(200, { status: "ok", time: new Date().toISOString() }));
 
   const serveStatic = config.serveFrontend ? createStaticServer(projectRoot) : null;

@@ -6,5 +6,5 @@
   - Backend on another port or a real server: change the URL below (no trailing slash).
 */
 window.SMART_GRID_CONFIG = {
-  API_BASE: "http://localhost:4000"
+  API_BASE: window.location.port === "4000" ? "" : "http://localhost:4000"
 };

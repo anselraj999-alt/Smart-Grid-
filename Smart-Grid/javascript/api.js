@@ -55,6 +55,24 @@
     return data;
   }
 
+  async function exportReport() {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    let response;
+    try {
+      response = await fetch(baseUrl() + "/api/reports/export", {
+        headers: token ? { Authorization: "Bearer " + token } : {}
+      });
+    } catch (error) {
+      throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
+    }
+    if (!response.ok) {
+      let data = null;
+      try { data = await response.json(); } catch (error) { /* non-JSON error response */ }
+      throw new ApiError(response.status, (data && data.error) || "Report export failed.");
+    }
+    return response.blob();
+  }
+
   window.SmartGridApi = {
     ApiError: ApiError,
 
@@ -89,6 +107,39 @@
 
     dashboard: function () {
       return request("/api/dashboard");
-    }
+    },
+
+    refreshGrid: function () {
+      return request("/api/grid/refresh", { method: "POST" });
+    },
+
+    forecast: function (hours) {
+      return request("/api/forecast?hours=" + encodeURIComponent(hours));
+    },
+
+    demandForecast: function (surgeKw) {
+      return request("/api/demand/forecast", { method: "POST", body: { surgeKw: surgeKw } });
+    },
+
+    alerts: function () {
+      return request("/api/alerts");
+    },
+
+    triggerAlert: function (level, message, precautions) {
+      return request("/api/alerts/trigger", {
+        method: "POST",
+        body: { level: level, message: message, precautions: precautions }
+      });
+    },
+
+    acknowledgeAlert: function (alertId) {
+      return request("/api/alerts/" + encodeURIComponent(alertId) + "/acknowledge", { method: "POST" });
+    },
+
+    reports: function () {
+      return request("/api/reports");
+    },
+
+    exportReport: exportReport
   };
 })();
