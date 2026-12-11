@@ -68,6 +68,7 @@ export function loadConfig(overrides = {}) {
       .map((origin) => origin.trim())
       .filter(Boolean),
     dataFile: path.resolve(BACKEND_ROOT, env.DATA_FILE ?? "data/customers.json"),
+    gridDataFile: path.resolve(BACKEND_ROOT, env.GRID_DATA_FILE ?? "data/smartgrid_db.json"),
     serveFrontend: env.SERVE_FRONTEND !== "false",
     seedDemoUser: env.SEED_DEMO_USER ? env.SEED_DEMO_USER === "true" : !isProduction,
     authRateLimit: { windowMs: 60_000, max: Number(env.AUTH_RATE_LIMIT_MAX ?? 20) },

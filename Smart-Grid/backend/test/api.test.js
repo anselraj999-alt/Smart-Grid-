@@ -7,6 +7,7 @@ import test from "node:test";
 
 import { createApp } from "../src/app.js";
 import { createStore } from "../src/db.js";
+import { createGridStore } from "../src/gridStore.js";
 import { ensureDemoCustomer } from "../src/seed.js";
 import { signToken } from "../src/security.js";
 
@@ -35,10 +36,13 @@ async function startServer(configOverrides = {}) {
     ...configOverrides,
   };
   const dataFile = path.join(dir, "customers.json");
+  const gridDataFile = path.join(dir, "smartgrid_db.json");
+  config.gridDataFile = gridDataFile;
   const store = createStore(dataFile);
+  const gridStore = createGridStore(gridDataFile);
   await ensureDemoCustomer(store);
 
-  const server = http.createServer(createApp({ store, config }));
+  const server = http.createServer(createApp({ store, gridStore, config }));
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
 
@@ -63,6 +67,7 @@ async function startServer(configOverrides = {}) {
   return {
     call,
     dataFile,
+    gridDataFile,
     close: () =>
       new Promise((resolve) => {
         server.close(resolve);
@@ -159,10 +164,57 @@ test("API", async (t) => {
 
     const dash = await api.call("GET", "/api/dashboard", { token });
     assert.equal(dash.status, 200);
-    assert.equal(dash.json.stats.currentLoadKw, 742);
-    assert.equal(dash.json.forecast.actualKw.length, 10);
-    assert.equal(dash.json.forecast.predictedKw.length, 10);
-    assert.equal(dash.json.alerts.length, 3);
+    assert.equal(dash.json.demo, false);
+    assert.ok(dash.json.reliability.verified);
+    assert.equal(dash.json.reliability.checksPassed, 5);
+    assert.ok(dash.json.stats.currentLoadKw <= dash.json.stats.gridCapacityKw);
+    assert.ok(Math.abs(dash.json.stats.utilizationPct - dash.json.stats.currentLoadKw / dash.json.stats.gridCapacityKw * 100) < 0.1);
+    assert.ok(dash.json.forecast.actualKw.length > 1);
+    assert.equal(dash.json.forecast.actualKw.length, dash.json.forecast.predictedKw.length);
+    assert.ok(Date.parse(dash.json.forecast.timestamps[0]) > Date.parse(dash.json.updatedAt));
+
+    const persisted = JSON.parse(fs.readFileSync(api.gridDataFile, "utf8"));
+    assert.equal(persisted.Users.length, 1);
+    assert.equal(persisted.load_readings[0].customerId, persisted.Users[0].id);
+    assert.equal(dash.json.database.file, "smartgrid_db.json");
+    const hourly = await api.call("GET", "/api/forecast?hours=1", { token });
+    assert.equal(hourly.status, 200);
+    assert.equal(hourly.json.forecast.windowHours, 1);
+    assert.equal((await api.call("GET", "/api/forecast?hours=2", { token })).status, 400);
+  });
+
+  test("grid refresh, demand, alert resolution, and CSV export persist relationally", async (t) => {
+    const api = await startServer();
+    t.after(() => api.close());
+    const token = await loginAs(api, "CUSTOMER001", "Demo@123");
+
+    const refreshed = await api.call("POST", "/api/grid/refresh", { token });
+    assert.equal(refreshed.status, 200);
+    const demand = await api.call("POST", "/api/demand/forecast", { token, body: { surgeKw: 500 } });
+    assert.equal(demand.status, 200);
+    assert.ok(demand.json.peakLoadKw > 0);
+    const simulatedPeak = await api.call("POST", "/api/demand/forecast", { token, body: { surgeKw: 800 } });
+    assert.equal(simulatedPeak.json.overload, true);
+    assert.ok(simulatedPeak.json.durationMinutes > 0);
+
+    const created = await api.call("POST", "/api/alerts/trigger", {
+      token,
+      body: { level: "warning", message: "Test grid alert", precautions: ["Monitor feeder load"] },
+    });
+    assert.equal(created.status, 201);
+    assert.ok(created.json.alert.readingId);
+    const acknowledged = await api.call("POST", `/api/alerts/${created.json.alert.alertId}/acknowledge`, { token });
+    assert.equal(acknowledged.status, 200);
+    assert.equal(acknowledged.json.alert.acknowledged, true);
+
+    const csv = await api.call("GET", "/api/reports/export", { token });
+    assert.equal(csv.status, 200);
+    assert.match(csv.headers.get("content-type"), /text\/csv/);
+    assert.match(csv.text, /readingId,capturedAt,currentLoadKw/);
+    const data = JSON.parse(fs.readFileSync(api.gridDataFile, "utf8"));
+    assert.ok(data.load_readings.every((reading) => data.Users.some((user) => user.id === reading.customerId)));
+    assert.ok(data.grid_alerts.every((alert) => data.load_readings.some((reading) => reading.readingId === alert.readingId)));
+    assert.ok(data.energy_reports.every((report) => data.Users.some((user) => user.id === report.customerId)));
   });
 
   await t.test("duplicate User ID and duplicate email are 409", async () => {

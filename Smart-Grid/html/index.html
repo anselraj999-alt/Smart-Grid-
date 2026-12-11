@@ -193,21 +193,21 @@
         SmartGrid AI
       </div>
 
-      <div class="nav-item active">Dashboard</div>
-      <div class="nav-item">Load Forecast</div>
-      <div class="nav-item">Renewable Energy</div>
-      <div class="nav-item">Grid Status</div>
-      <div class="nav-item">Demand Forecast</div>
-      <div class="nav-item">Alerts</div>
-      <div class="nav-item">Reports</div>
-      <div class="nav-item">Profile</div>
-      <div class="nav-item">System Architecture</div>
-      <div id="sidebarLogoutButton" class="nav-item">Logout</div>
+      <button class="nav-item active" data-module="overview">Dashboard</button>
+      <button class="nav-item" data-module="forecast">Load Forecast</button>
+      <button class="nav-item" data-module="renewables">Renewable Energy</button>
+      <button class="nav-item" data-module="grid">Grid Status</button>
+      <button class="nav-item" data-module="demand">Demand Forecast</button>
+      <button class="nav-item" data-module="alerts">Alerts</button>
+      <button class="nav-item" data-module="reports">Reports</button>
+      <button class="nav-item" data-module="profile">Profile</button>
+      <button class="nav-item" data-module="architecture">System Architecture</button>
+      <button id="sidebarLogoutButton" class="nav-item">Logout</button>
     </aside>
 
     <main class="dashboard-content">
       <div class="topbar">
-        <h2>Energy Management Overview</h2>
+        <h2 id="moduleHeading">Energy Management Overview</h2>
 
         <div class="topbar-actions">
           <div id="welcomeMessage" class="welcome">Welcome, Customer</div>
@@ -216,9 +216,21 @@
       </div>
 
       <div id="dashboardError" class="dashboard-error hidden"></div>
+      <div class="live-controls panel">
+        <div>
+          <strong id="reliabilityBadge" class="reliability-badge">Checking telemetry…</strong>
+          <div class="sync-caption">Last Synced: <time id="lastSynced">Not yet synced</time></div>
+        </div>
+        <div class="live-actions">
+          <label class="refresh-toggle"><input id="autoRefreshToggle" type="checkbox" checked /> Live Auto-Refresh (10 sec)</label>
+          <button id="refreshLiveButton" class="button primary small-button">Refresh Live Power Supply</button>
+        </div>
+      </div>
+      <div id="actionStatus" class="status-banner hidden" role="status"></div>
 
-      <span id="demoLabel" class="demo-label hidden">Demo Data</span>
+      <span id="demoLabel" class="demo-label hidden">Simulated telemetry (not a utility-meter feed)</span>
 
+      <section id="module-overview" class="module-view">
       <div class="stats">
         <div class="stat-card">
           <div class="stat-label">Current Load</div>
@@ -297,47 +309,9 @@
             <p class="green-text mix-text" data-bind="renew.mix"></p>
           </div>
 
-          <div class="panel">
-            <h3>My Profile</h3>
-
-            <div class="profile-row">
-              <strong>Name</strong>
-              <span id="profileName">Customer</span>
-            </div>
-
-            <div class="profile-row">
-              <strong>Customer User ID</strong>
-              <span id="profileUserId">—</span>
-            </div>
-
-            <div class="profile-row">
-              <strong>Email</strong>
-              <span id="profileEmail">—</span>
-            </div>
-
-            <div class="profile-row">
-              <strong>Address</strong>
-              <span id="profileAddress">—</span>
-            </div>
-
-            <div class="profile-row">
-              <strong>Contact Number</strong>
-              <span id="profilePhone">—</span>
-            </div>
-
-            <div class="profile-row">
-              <strong>Aadhaar</strong>
-              <span id="profileAadhaar">—</span>
-            </div>
-          </div>
         </div>
 
         <div>
-          <div class="panel">
-            <h3>Grid Load Alerts</h3>
-            <div id="alertsList"></div>
-          </div>
-
           <div class="panel">
             <h3>Grid Status</h3>
 
@@ -392,6 +366,124 @@
           </div>
         </div>
       </div>
+      </section>
+
+      <section id="module-forecast" class="module-view hidden">
+        <div class="panel">
+          <div class="panel-heading">
+            <div><h3>Live Grid Load Tracking</h3><p class="muted">Actual and predicted load, refreshed from validated telemetry.</p></div>
+            <label>Forecast window
+              <select id="forecastWindow">
+                <option value="1">Next 1 Hour</option>
+                <option value="6" selected>Next 6 Hours</option>
+                <option value="24">Next 24 Hours</option>
+              </select>
+            </label>
+          </div>
+          <div class="chart forecast-chart"><svg viewBox="0 0 500 200" role="img" aria-label="Actual and predicted grid load chart"><polyline id="loadActualLine" class="line line-actual" points="" /><polyline id="loadPredictedLine" class="line line-predicted" points="" /></svg></div>
+          <p class="chart-legend">Blue: Actual Load (kW) | Green: Predicted Load (kW)</p>
+          <p id="loadForecastMetrics" class="chart-metrics"></p>
+        </div>
+        <div class="stats compact-stats">
+          <div class="stat-card"><div class="stat-label">Current Feeder Load</div><div id="feederLoad" class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">Rolling Average</div><div id="rollingAverage" class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">Peak vs. Off-Peak Delta</div><div id="peakDelta" class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">MAE / RMSE / MAPE</div><div id="accuracyMetrics" class="stat-value small-value">—</div></div>
+        </div>
+        <div class="panel">
+          <h3>Forecast Readings</h3>
+          <div class="table-wrap"><table><thead><tr><th>Time</th><th>Actual (kW)</th><th>Predicted (kW)</th><th>Variance (kW)</th></tr></thead><tbody id="forecastReadings"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="module-renewables" class="module-view hidden">
+        <div class="panel">
+          <h3>Live Renewable Generation</h3>
+          <div class="metric"><span>Solar</span><strong id="solarOutput">—</strong></div>
+          <div class="metric"><span>Wind</span><strong id="windOutput">—</strong></div>
+          <div class="metric"><span>Hydro</span><strong id="hydroOutput">—</strong></div>
+          <div class="metric"><span>Renewable mix</span><strong id="renewableMix">—</strong></div>
+          <div class="metric"><span>Estimated fossil offset</span><strong id="fossilOffset">—</strong></div>
+        </div>
+        <div class="panel">
+          <h3>Source Balancing Simulation</h3>
+          <p class="muted">Adjust a source to see how generation mix and grid headroom change. This does not dispatch real equipment.</p>
+          <label for="solarBalance">Solar adjustment <output id="solarBalanceValue">0%</output></label><input id="solarBalance" type="range" min="-50" max="50" value="0" />
+          <label for="windBalance">Wind adjustment <output id="windBalanceValue">0%</output></label><input id="windBalance" type="range" min="-50" max="50" value="0" />
+          <label for="hydroBalance">Hydro adjustment <output id="hydroBalanceValue">0%</output></label><input id="hydroBalance" type="range" min="-50" max="50" value="0" />
+          <p id="balanceResult" class="status-banner" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="module-grid" class="module-view hidden">
+        <div class="panel">
+          <h3>Electrical Health</h3>
+          <div class="metric"><span>Grid Frequency</span><strong id="gridFrequency">—</strong></div>
+          <div class="metric"><span>Bus Voltage</span><strong id="gridVoltage">—</strong></div>
+          <div class="metric"><span>Thermal Stability</span><strong id="gridThermal">—</strong></div>
+          <div class="metric"><span>Capacity Headroom</span><strong id="gridHeadroom">—</strong></div>
+        </div>
+        <div class="panel">
+          <details open><summary><strong>Telemetry validation checklist</strong></summary><ul id="reliabilityChecks" class="check-list"></ul></details>
+          <p id="databaseStatus" class="muted"></p>
+        </div>
+      </section>
+
+      <section id="module-demand" class="module-view hidden">
+        <div class="panel">
+          <h3>Demand Forecast &amp; Overload Precautions</h3>
+          <p class="muted">Forecast combines current validated load, generation headroom, and time-of-day demand shape.</p>
+          <label for="surgeSlider">Test Peak Surge: <output id="surgeValue">0 kW</output></label>
+          <input id="surgeSlider" type="range" min="0" max="800" step="10" value="0" />
+          <button id="runDemandButton" class="button primary small-button">Run Demand Analysis</button>
+          <div id="demandResult" class="demand-result" aria-live="polite">Run an analysis to view projected demand and precautions.</div>
+        </div>
+      </section>
+
+      <section id="module-alerts" class="module-view hidden">
+        <div class="panel">
+          <div class="panel-heading"><h3>Active Grid Alerts</h3><button id="refreshAlertsButton" class="button secondary small-button">Refresh Alerts</button></div>
+          <div id="alertsList" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="module-reports" class="module-view hidden">
+        <div class="panel">
+          <div class="panel-heading"><h3>Energy Consumption Reports</h3><button id="exportReportButton" class="button primary small-button">Export CSV Report</button></div>
+          <div class="stats report-stats">
+            <div class="stat-card"><div class="stat-label">Daily</div><div id="reportDaily" class="stat-value">—</div></div>
+            <div class="stat-card"><div class="stat-label">Weekly</div><div id="reportWeekly" class="stat-value">—</div></div>
+            <div class="stat-card"><div class="stat-label">Monthly</div><div id="reportMonthly" class="stat-value">—</div></div>
+          </div>
+        </div>
+        <div class="panel"><h3>Recent Persisted Load Readings</h3><div class="table-wrap"><table><thead><tr><th>Captured</th><th>Load (kW)</th><th>Predicted (kW)</th><th>Renewable (kW)</th><th>Utilization</th></tr></thead><tbody id="reportReadings"></tbody></table></div></div>
+      </section>
+
+      <section id="module-profile" class="module-view hidden">
+        <div class="panel">
+          <h3>Customer Profile</h3>
+          <div class="profile-row"><strong>Name</strong><span id="profileName">Customer</span></div>
+          <div class="profile-row"><strong>User ID</strong><span id="profileUserId">—</span></div>
+          <div class="profile-row"><strong>Email</strong><span id="profileEmail">—</span></div>
+          <div class="profile-row"><strong>Phone</strong><span id="profilePhone">—</span></div>
+          <div class="profile-row"><strong>Address</strong><span id="profileAddress">—</span></div>
+          <div class="profile-row"><strong>Government ID</strong><span id="profileAadhaar">—</span></div>
+        </div>
+      </section>
+
+      <section id="module-architecture" class="module-view hidden">
+        <div class="panel">
+          <h3>System Architecture</h3>
+          <div class="architecture-flow">
+            <div class="architecture-node"><strong>Frontend</strong><span>html / css / javascript</span><span>Authenticated interactive panels</span></div>
+            <div class="architecture-arrow" aria-hidden="true">→</div>
+            <div class="architecture-node"><strong>Node.js REST API</strong><span>backend/src/server.js</span><span>Auth, forecasts, alerts, reports</span></div>
+            <div class="architecture-arrow" aria-hidden="true">→</div>
+            <div class="architecture-node"><strong>Telemetry Validator &amp; Relational Store</strong><span>customers.json + smartgrid_db.json</span><span>Users 1:N load readings, alerts, reports</span></div>
+          </div>
+          <p class="muted">JSON snapshots are atomically persisted; readings and reports are scoped to the authenticated customer.</p>
+        </div>
+      </section>
     </main>
   </section>
 
